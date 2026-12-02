@@ -1,54 +1,90 @@
-# MotoStock Front — proyecto final
+# MotoStock Front
 
-Front-end HTML, CSS y JavaScript para **motostock-api**. Incluye registro/login, CRUD administrativo, catálogo de clientes y valoración de repuestos usados en KM Verde. Mantiene la identidad naranja/verde de MotoStock y las imágenes del proyecto original.
+Página web del proyecto final MotoStock, desarrollada con HTML, CSS y JavaScript. Incluye registro e inicio de sesión, catálogo de repuestos, inventario administrativo y solicitudes de descuento de KM Verde. Los datos se consultan y actualizan mediante `fetch` a la API REST.
 
-## Ejecutar
+[API de MotoStock en GitHub](https://github.com/juandiazmaza-sys/motostock-api)
 
-1. Importa el SQL, configura `.env` y enciende el back-end siguiendo su README. Por defecto escucha en `http://localhost:3000/api`.
-2. En esta carpeta ejecuta:
+## Cómo ejecutar la página
 
-```powershell
-npm start
+1. Instala Node.js 22 o posterior.
+2. Configura MySQL e inicia el back-end siguiendo el [README de la API](https://github.com/juandiazmaza-sys/motostock-api#readme). Puedes comprobar su conexión con MySQL en `http://localhost:3000/api/salud`.
+3. Descarga o clona este repositorio. Abre otra terminal en la carpeta del front-end que contiene `package.json`.
+4. Inicia el servidor de la página:
+
+   ```powershell
+   npm start
+   ```
+
+5. Deja las dos terminales abiertas y entra desde Chrome u otro navegador a [http://localhost:5500](http://localhost:5500).
+
+El servidor de la página usa los módulos incluidos en Node.js. Abre el sitio desde la dirección HTTP para que el navegador cargue correctamente los módulos de JavaScript.
+
+## Conexión con la API
+
+La dirección del back-end se configura en `js/config.js`:
+
+```javascript
+export const API_URL = 'http://localhost:3000/api';
 ```
 
-3. Abre `http://localhost:5500` en el navegador. El servidor estático usa Node.js 22+, sin dependencias de ejecución. También puedes usar Live Server con puerto 5500.
-
-**No abras los HTML con doble clic.** Los módulos de JavaScript necesitan un servidor HTTP.
-
-La URL de la API se configura en **js/config.js**. Si cambias puerto, equipo u origen, ajusta también `FRONT_ORIGINS` en el `.env` del back-end. En un despliegue HTTPS usa una API HTTPS para evitar contenido mixto.
-
-## Probar como administrador
-
-Registra tu cuenta desde `index.html`. Las cuentas nuevas son clientes. En la carpeta del back-end ejecuta:
-
-```powershell
-npm run admin -- tu-correo@ejemplo.com
-```
-
-Inicia sesión: el administrador abre `app.html`. Los clientes van a `cliente.html`. La API verifica los permisos; ocultar botones no es el control de seguridad.
-
-En inventario puedes crear (POST), ver lista (GET), consultar un detalle (GET por id), editar el formulario completo (PUT), cambiar solo existencias (PATCH) y borrar con confirmación (DELETE). Cada error que envía la API se pinta debajo de su campo con el DOM; los mensajes generales se muestran en `role="status"`. Los botones se deshabilitan durante el envío y los errores de conexión se explican en la página.
+Si usas otro equipo o puerto, actualiza `API_URL`. Agrega también la dirección desde la que abres el front-end a `FRONT_ORIGINS` en el `.env` de la API y reinicia el back-end.
 
 ## Pantallas
 
-| Archivo | Uso |
+| Archivo | Función |
 | --- | --- |
-| `index.html` | Login y registro |
-| `app.html` | CRUD completo de repuestos, solo admin |
-| `cliente.html` | Catálogo público, filtros, detalle y carrito temporal |
-| `km-verde.html` | Solicitudes propias del cliente o validaciones del admin |
+| `index.html` | Registro e inicio de sesión |
+| `cliente.html` | Catálogo de repuestos, búsqueda, filtros, detalle y carrito temporal |
+| `app.html` | Administración del inventario y CRUD de repuestos |
+| `km-verde.html` | Envío y consulta de solicitudes del cliente, y validación por el administrador |
 
-KM Verde permite presentar una pieza usada y seleccionar la nueva. El personal asigna un descuento tras inspeccionarla. «Ver descuento y restante» consulta la cotización en el servidor. Ejemplo: precio $85.000, descuento $15.000, restante $70.000. No procesa pagos ni envíos, no consume un descuento como venta y todavía no admite fotos adjuntas. La cotización cubre una unidad del repuesto seleccionado.
+## Cómo probar el proyecto
 
-## Estructura exigida
+### Como cliente
+
+1. Abre la página y selecciona **Crear cuenta**.
+2. Registra tus datos e inicia sesión. Se abrirá el catálogo.
+3. Busca un repuesto, consulta su detalle y agrégalo al carrito. Puedes cambiar la cantidad o quitarlo. El carrito se mantiene en memoria mientras la página está abierta.
+4. Entra a **KM Verde**, selecciona el repuesto nuevo, describe la pieza usada e indica si la llevarás o enviarás al taller.
+5. Envía la solicitud y revisa su estado en **Mis solicitudes**.
+
+### Como administrador
+
+1. Registra una segunda cuenta para conservar una cuenta de cliente con la que puedas probar el flujo completo.
+2. En la carpeta del **back-end**, asigna el rol administrador al correo de esa segunda cuenta:
+
+   ```powershell
+   npm run admin -- tu-correo@ejemplo.com
+   ```
+
+3. Inicia sesión con la cuenta de administrador. Se abrirá `app.html`.
+4. En **Inventario** puedes probar los seis endpoints del CRUD:
+
+   | Acción en la página | Petición |
+   | --- | --- |
+   | Ver el inventario | `GET /repuestos` |
+   | Pulsar **Ver** en un repuesto | `GET /repuestos/:id` |
+   | Registrar un repuesto | `POST /repuestos` |
+   | Editar un repuesto completo | `PUT /repuestos/:id` |
+   | Cambiar sus existencias con **Stock** | `PATCH /repuestos/:id` |
+   | Eliminarlo con confirmación | `DELETE /repuestos/:id` |
+
+5. En **Validaciones KM Verde**, abre una solicitud pendiente. Registra la condición de la pieza, el resultado de la inspección y el descuento.
+6. Vuelve a la cuenta del cliente. Si la solicitud fue aprobada, pulsa **Ver descuento y restante** para consultar el saldo calculado por la API.
+
+Por ejemplo, un repuesto nuevo de **$85.000 COP** con un descuento aprobado de **$15.000 COP** deja **$70.000 COP por pagar**. Este flujo genera una cotización. El carrito es temporal y no procesa pagos.
+
+## Organización del front-end
 
 ```text
 index.html
 app.html
 cliente.html
 km-verde.html
-css/site.css
-assets/img/
+css/
+  site.css
+assets/
+  img/
 js/
   config.js
   sesion.js
@@ -63,27 +99,23 @@ js/
     auth.service.js
     repuestos.service.js
     kmverde.service.js
+test/
+server.js
 ```
 
-Todos los `fetch` están en `services` (centralizados en `http.service.js`). Las páginas solo llaman servicios y actualizan el DOM. `sesion.js` es el único archivo que usa `localStorage`, exclusivamente para el JWT. Productos, perfiles y solicitudes vienen de la API/MySQL. El carrito vive en memoria, se vacía al recargar y comprueba precios/existencias al abrirlo. No hay copia de los productos en localStorage.
-
-El token se envía como `Authorization: Bearer ...` en las rutas protegidas. Un 401 en una petición protegida borra el token y vuelve al login. Un 403 no destruye la sesión: informa que faltan permisos.
+- `js/config.js` contiene la URL de la API.
+- `js/sesion.js` guarda, consulta y elimina el token JWT. El token es el único dato que la aplicación guarda en `localStorage`.
+- `js/services/` reúne las peticiones de autenticación, repuestos y KM Verde. `http.service.js` utiliza `fetch` y agrega `Authorization: Bearer` con el token en las peticiones protegidas.
+- `js/pages/` maneja los eventos y actualiza el DOM. Cuando la API devuelve errores de validación, cada mensaje aparece debajo de su campo.
+- `server.js` sirve los archivos del front-end en el puerto 5500 por defecto.
 
 ## Pruebas
 
-Para instalar las dependencias **de prueba** y ejecutar los tests:
+Desde la carpeta del front-end, instala las dependencias de prueba y ejecuta:
 
 ```powershell
 npm ci
 npm test
 ```
 
-Se verifican los seis métodos HTTP, el encabezado Bearer, respuesta 204, errores individuales y cierre por 401. Las pruebas DOM verifican mensajes bajo cada campo. No se requiere MySQL para estos tests. Las pruebas reales de la API con MySQL están en el repositorio del back-end.
-
-Prueba manual recomendada: registrar un cliente; promover otra cuenta a admin; crear/editar/PATCH/borrar un repuesto; enviar varios campos inválidos; presentar una solicitud KM Verde como cliente; validarla como admin; volver como cliente y comprobar el descuento. El front-end no guarda cambios si la API rechaza la petición.
-
-## Publicación y entrega
-
-Sube **esta carpeta** a `motostock-front`, separada de `motostock-api`. No subas `node_modules` ni archivos `.env`. Incluye el lockfile si usas las pruebas. En el README de tu entrega puedes añadir los dos enlaces de GitHub una vez creados; no se han inventado URLs de repositorios.
-
-El front-end puede alojarse como sitio estático, pero la API y MySQL necesitan su propio servidor; GitHub Pages no ejecuta Node.js ni MySQL. Antes de probar desde otro equipo, configura la dirección de la API y CORS.
+Las pruebas comprueban las peticiones a los seis endpoints del CRUD, el envío del token, el manejo de respuestas y los mensajes de error en el formulario. Estas pruebas del front-end simulan las respuestas de la API y pueden ejecutarse sin MySQL.
